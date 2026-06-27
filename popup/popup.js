@@ -160,15 +160,18 @@ async function init() {
 
   ui.lblDomain.textContent = currentDomain || '(صفحه داخلی)';
 
-  // Load settings from storage
-  currentSettings = await new Promise((res) =>
-    chrome.storage.sync.get(null, (data) => res({
-      mode: 'auto', font: 'Vazirmatn', fontSize: 16,
-      lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
-      threshold: 40, whitelist: {}, customFonts: [],
-      ...data
-    }))
-  );
+  // Load sync settings + customFonts from local (fonts are too large for sync)
+  const [syncData, localData] = await Promise.all([
+    new Promise((res) => chrome.storage.sync.get(null, res)),
+    new Promise((res) => chrome.storage.local.get('customFonts', res))
+  ]);
+  currentSettings = {
+    mode: 'auto', font: 'Vazirmatn', fontSize: 16,
+    lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
+    threshold: 40, whitelist: {},
+    ...syncData,
+    customFonts: localData.customFonts || []
+  };
 
   // Try to get live status from content script
   contentScriptStatus = await sendToContent({ type: 'GET_STATUS' });
@@ -241,8 +244,12 @@ ui.btnSave.addEventListener('click', async () => {
   const values = readFormValues();
   const newSettings = { ...currentSettings, ...values };
 
-  // Persist
-  await new Promise((res) => chrome.storage.sync.set(newSettings, res));
+  // Persist: sync for settings, local for customFonts (too large for sync's 8 KB limit)
+  const { customFonts, ...syncPart } = newSettings;
+  await Promise.all([
+    new Promise((res) => chrome.storage.sync.set(syncPart, res)),
+    new Promise((res) => chrome.storage.local.set({ customFonts: customFonts || [] }, res))
+  ]);
 
   // Notify content script on current tab
   await sendToContent({ type: 'SETTINGS_UPDATED', settings: newSettings });

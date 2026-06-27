@@ -288,18 +288,19 @@
   }
 
   async function loadSettingsAndInit() {
-    return new Promise((resolve) => {
-      chrome.storage.sync.get(null, (data) => {
-        settings = {
-          mode: 'auto', font: 'Vazirmatn', fontSize: 16,
-          lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
-          threshold: 40, whitelist: {}, customFonts: [],
-          ...data
-        };
-        applyDomainOverrides();
-        resolve();
-      });
-    });
+    // customFonts are stored in local (too large for sync's 8 KB/item limit)
+    const [syncData, localData] = await Promise.all([
+      new Promise((res) => chrome.storage.sync.get(null, res)),
+      new Promise((res) => chrome.storage.local.get('customFonts', res))
+    ]);
+    settings = {
+      mode: 'auto', font: 'Vazirmatn', fontSize: 16,
+      lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
+      threshold: 40, whitelist: {},
+      ...syncData,
+      customFonts: localData.customFonts || []
+    };
+    applyDomainOverrides();
   }
 
   async function init() {

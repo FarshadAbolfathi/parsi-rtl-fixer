@@ -316,7 +316,7 @@ function renderCustomFonts() {
       <button class="btn btn-danger btn-sm" data-idx="${i}">حذف</button>`;
     div.querySelector('button').addEventListener('click', async () => {
       settings.customFonts.splice(i, 1);
-      await saveSettings(settings);
+      await saveSettings(settings); // also updates local storage
       populateFontSelects();
       renderCustomFonts();
     });
@@ -371,23 +371,29 @@ $('btnAddFont').addEventListener('click', async () => {
     return;
   }
 
-  // Read file as data URL so it can be stored and injected into pages
-  const dataUrl = await readFileAsDataURL(pendingFontFile);
+  $('fontUploadStatus').textContent = 'در حال ذخیره...';
+  $('btnAddFont').disabled = true;
 
-  if (!settings.customFonts) settings.customFonts = [];
-  // Remove existing with same name
-  settings.customFonts = settings.customFonts.filter(f => f.name !== name);
-  settings.customFonts.push({ name, dataUrl });
+  try {
+    const dataUrl = await readFileAsDataURL(pendingFontFile);
 
-  await saveSettings(settings);
-  populateFontSelects();
-  renderCustomFonts();
+    if (!settings.customFonts) settings.customFonts = [];
+    settings.customFonts = settings.customFonts.filter(f => f.name !== name);
+    settings.customFonts.push({ name, dataUrl });
 
-  // Reset
-  pendingFontFile = null;
-  $('inpFontName').value = '';
-  fontFileInput.value = '';
-  $('fontUploadStatus').textContent = `✓ فونت «${name}» با موفقیت اضافه شد.`;
+    await saveSettings(settings);
+    populateFontSelects();
+    renderCustomFonts();
+
+    pendingFontFile = null;
+    $('inpFontName').value = '';
+    fontFileInput.value = '';
+    $('fontUploadStatus').textContent = `✓ فونت «${name}» با موفقیت اضافه شد.`;
+  } catch (err) {
+    $('fontUploadStatus').textContent = `خطا: ${err.message}`;
+  } finally {
+    $('btnAddFont').disabled = false;
+  }
 });
 
 function readFileAsDataURL(file) {
@@ -401,9 +407,25 @@ function readFileAsDataURL(file) {
 
 // ─── Persistence & Messaging ──────────────────────────────────────────────
 
+// customFonts (large dataUrls) → chrome.storage.local (10 MB limit)
+// Everything else                → chrome.storage.sync  (100 KB limit)
 function saveSettings(newSettings) {
   settings = newSettings;
-  return new Promise((res) => chrome.storage.sync.set(newSettings, res));
+  const { customFonts, ...syncPart } = newSettings;
+  return Promise.all([
+    new Promise((res, rej) => {
+      chrome.storage.sync.set(syncPart, () => {
+        if (chrome.runtime.lastError) rej(new Error(chrome.runtime.lastError.message));
+        else res();
+      });
+    }),
+    new Promise((res, rej) => {
+      chrome.storage.local.set({ customFonts: customFonts || [] }, () => {
+        if (chrome.runtime.lastError) rej(new Error(chrome.runtime.lastError.message));
+        else res();
+      });
+    })
+  ]);
 }
 
 async function notifyAllTabs() {
@@ -413,7 +435,7 @@ async function notifyAllTabs() {
     chrome.tabs.sendMessage(tab.id, {
       type: 'SETTINGS_UPDATED',
       settings
-    }).catch(() => {}); // ignore if no content script
+    }).catch(() => {});
   }
 }
 
@@ -430,14 +452,22 @@ function escapeHtml(str) {
 // ─── Init ─────────────────────────────────────────────────────────────────
 
 async function init() {
-  settings = await new Promise((res) =>
-    chrome.storage.sync.get(null, (data) => res({
-      mode: 'auto', font: 'Vazirmatn', fontSize: 16,
-      lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
-      threshold: 40, whitelist: {}, customFonts: [],
-      ...data
-    }))
+  // Load sync settings (no customFonts here – they're too big for sync)
+  const syncData = await new Promise((res) =>
+    chrome.storage.sync.get(null, (data) => res(data))
   );
+  // Load customFonts from local storage (up to 10 MB, no per-item limit)
+  const localData = await new Promise((res) =>
+    chrome.storage.local.get('customFonts', (data) => res(data))
+  );
+
+  settings = {
+    mode: 'auto', font: 'Vazirmatn', fontSize: 16,
+    lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
+    threshold: 40, whitelist: {},
+    ...syncData,
+    customFonts: localData.customFonts || []
+  };
 
   populateFontSelects();
   renderGeneralTab();
