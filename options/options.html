@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تنظیمات – راست‌چین</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+
+<!-- ─── Sidebar ────────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <img src="../icons/icon48.png" alt="RastChin" class="sidebar-logo">
+    <div>
+      <div class="sidebar-title">راست‌چین</div>
+      <div class="sidebar-sub">RastChin v1.0.0</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-tab="general" href="#">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+      </svg>
+      تنظیمات کلی
+    </a>
+    <a class="nav-item" data-tab="domains" href="#">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"/>
+      </svg>
+      مدیریت دامنه‌ها
+    </a>
+    <a class="nav-item" data-tab="fonts" href="#">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+      </svg>
+      فونت‌ها
+    </a>
+    <a class="nav-item" data-tab="about" href="#">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+      </svg>
+      درباره
+    </a>
+  </nav>
+</aside>
+
+<!-- ─── Main Content ─────────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- ═══ General Tab ════════════════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-general">
+    <h2 class="page-title">تنظیمات کلی</h2>
+
+    <!-- Mode -->
+    <div class="card">
+      <h3 class="card-title">حالت کار</h3>
+      <p class="card-desc">مشخص کنید افزونه روی چه سایت‌هایی فعال باشد.</p>
+      <div class="radio-group">
+        <label class="radio-item">
+          <input type="radio" name="mode" value="auto">
+          <div class="radio-content">
+            <span class="radio-label">خودکار (پیش‌فرض)</span>
+            <span class="radio-desc">روی همه سایت‌ها، بلوک‌های فارسی را راست‌چین می‌کند</span>
+          </div>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="mode" value="whitelist">
+          <div class="radio-content">
+            <span class="radio-label">فقط لیست سفید</span>
+            <span class="radio-desc">فقط سایت‌هایی که شما اضافه کرده‌اید</span>
+          </div>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="mode" value="off">
+          <div class="radio-content">
+            <span class="radio-label">خاموش</span>
+            <span class="radio-desc">افزونه کاملاً غیرفعال می‌شود</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Typography defaults -->
+    <div class="card">
+      <h3 class="card-title">تایپوگرافی پیش‌فرض</h3>
+      <p class="card-desc">تنظیمات نوشتاری پیش‌فرض برای همه سایت‌ها.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="gSelFont">فونت پیش‌فرض</label>
+          <select id="gSelFont" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gFontSize">
+            اندازه فونت: <strong id="gValFontSize">16</strong> px
+          </label>
+          <input type="range" id="gFontSize" class="slider" min="10" max="28" step="1" value="16">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gLineHeight">
+            فاصله خطوط: <strong id="gValLineHeight">1.8</strong>
+          </label>
+          <input type="range" id="gLineHeight" class="slider" min="1.0" max="3.0" step="0.1" value="1.8">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gWordSpacing">
+            فاصله کلمات: <strong id="gValWordSpacing">0</strong> px
+          </label>
+          <input type="range" id="gWordSpacing" class="slider" min="-2" max="8" step="1" value="0">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gLetterSpacing">
+            فاصله حروف: <strong id="gValLetterSpacing">0</strong> px
+          </label>
+          <input type="range" id="gLetterSpacing" class="slider" min="-1" max="5" step="0.5" value="0">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gThreshold">
+            آستانه تشخیص فارسی: <strong id="gValThreshold">40</strong>%
+          </label>
+          <input type="range" id="gThreshold" class="slider" min="10" max="90" step="5" value="40">
+          <p class="form-hint">حداقل درصد کاراکتر فارسی برای فعال‌سازی راست‌چین</p>
+        </div>
+      </div>
+
+      <!-- Global preview -->
+      <div class="preview-section">
+        <div class="preview-label">پیش‌نمایش</div>
+        <div id="gPreview" class="preview-box">
+          این یک متن نمونه برای پیش‌نمایش تنظیمات شما است. فونت و فاصله‌گذاری را با اسلایدرها تنظیم کنید.
+        </div>
+      </div>
+    </div>
+
+    <button id="btnSaveGeneral" class="btn btn-primary">ذخیره تنظیمات</button>
+    <span id="saveMsg" class="save-msg"></span>
+  </div>
+
+  <!-- ═══ Domains Tab ═════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-domains">
+    <h2 class="page-title">مدیریت دامنه‌ها</h2>
+
+    <!-- Add domain -->
+    <div class="card">
+      <h3 class="card-title">افزودن دامنه</h3>
+      <div class="add-domain-row">
+        <input type="text" id="inpNewDomain" class="form-input"
+               placeholder="مثال: example.com یا sub.example.com" dir="ltr">
+        <button id="btnAddDomain" class="btn btn-primary">افزودن</button>
+      </div>
+      <p class="form-hint">بدون https:// وارد کنید. برای زیردامنه‌ها از دامنه کامل استفاده کنید.</p>
+    </div>
+
+    <!-- Domain list -->
+    <div class="card">
+      <h3 class="card-title">لیست دامنه‌ها</h3>
+      <div id="domainList" class="domain-list">
+        <p class="empty-msg">هنوز دامنه‌ای اضافه نشده است.</p>
+      </div>
+    </div>
+
+    <!-- Domain override modal (inline) -->
+    <div id="overridePanel" class="card override-panel" style="display:none">
+      <h3 class="card-title">تنظیمات اختصاصی: <span id="ovDomainName"></span></h3>
+      <p class="card-desc">این تنظیمات فقط روی این دامنه اعمال می‌شود و تنظیمات سراسری را override می‌کند.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="ovFont">فونت</label>
+          <select id="ovFont" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ovFontSize">
+            اندازه: <strong id="ovValFontSize">16</strong> px
+          </label>
+          <input type="range" id="ovFontSize" class="slider" min="10" max="28" step="1" value="16">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ovLineHeight">
+            فاصله خطوط: <strong id="ovValLineHeight">1.8</strong>
+          </label>
+          <input type="range" id="ovLineHeight" class="slider" min="1.0" max="3.0" step="0.1" value="1.8">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnSaveOverride" class="btn btn-primary">ذخیره</button>
+        <button id="btnClearOverride" class="btn btn-ghost">پاک کردن override</button>
+        <button id="btnCancelOverride" class="btn btn-ghost">لغو</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Fonts Tab ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-fonts">
+    <h2 class="page-title">مدیریت فونت‌ها</h2>
+
+    <!-- Built-in fonts -->
+    <div class="card">
+      <h3 class="card-title">فونت‌های داخلی (OFL)</h3>
+      <p class="card-desc">این فونت‌ها با لایسنس آزاد OFL همراه افزونه هستند.</p>
+      <div class="font-list" id="builtinFonts"></div>
+    </div>
+
+    <!-- Custom font upload -->
+    <div class="card">
+      <h3 class="card-title">افزودن فونت دلخواه</h3>
+      <p class="card-desc">
+        فایل فونت خود را از سیستم انتخاب کنید.
+        فرمت‌های پشتیبانی‌شده: <code>woff2</code>، <code>woff</code>، <code>ttf</code>، <code>otf</code>.
+      </p>
+      <div class="upload-area" id="uploadArea">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="32" height="32">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        <p>فایل فونت را اینجا بکشید یا کلیک کنید</p>
+        <input type="file" id="fontFileInput" accept=".woff2,.woff,.ttf,.otf" style="display:none">
+      </div>
+      <div class="add-font-row">
+        <input type="text" id="inpFontName" class="form-input" placeholder="نام فونت (مثلاً: یکان‌بخ)">
+        <button id="btnAddFont" class="btn btn-primary">افزودن فونت</button>
+      </div>
+      <p id="fontUploadStatus" class="form-hint"></p>
+    </div>
+
+    <!-- Custom fonts list -->
+    <div class="card">
+      <h3 class="card-title">فونت‌های اضافه‌شده</h3>
+      <div id="customFontList" class="font-list">
+        <p class="empty-msg">هنوز فونت سفارشی اضافه نشده.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ About Tab ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-about">
+    <h2 class="page-title">درباره راست‌چین</h2>
+
+    <div class="card">
+      <div class="about-logo">
+        <img src="../icons/icon128.png" alt="RastChin" width="64">
+        <div>
+          <h3>RastChin – راست‌چین</h3>
+          <p>نسخه ۱.۰.۰</p>
+        </div>
+      </div>
+      <p class="about-desc">
+        افزونه‌ای آزاد و متن‌باز برای راست‌چین‌کردن خودکار متون فارسی و عربی
+        در صفحات وبی که آن‌ها را به اشتباه چپ‌چین نمایش می‌دهند.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">فونت‌ها</h3>
+      <ul class="about-list">
+        <li><strong>Vazirmatn</strong> — ساخته رسول رستی‌کردار — OFL</li>
+        <li><strong>Sahel</strong> — ساخته رسول رستی‌کردار — OFL</li>
+        <li><strong>Samim</strong> — ساخته رسول رستی‌کردار — OFL</li>
+        <li><strong>Shabnam</strong> — ساخته رسول رستی‌کردار — OFL</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">لایسنس</h3>
+      <p class="about-desc">کد افزونه: MIT License | فونت‌ها: SIL Open Font License 1.1</p>
+    </div>
+  </div>
+
+</main>
+
+<script src="options.js"></script>
+</body>
+</html>

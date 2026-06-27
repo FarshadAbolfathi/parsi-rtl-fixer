@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f8ef7"/>
+      <stop offset="100%" style="stop-color:#1a56db"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#dbeafe"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect x="0" y="0" width="128" height="128" rx="24" ry="24" fill="url(#bgGrad)"/>
+
+  <!-- Stylized right-align lines (RTL indicator) -->
+  <!-- Line 1 - full width -->
+  <rect x="20" y="28" width="88" height="10" rx="5" fill="rgba(255,255,255,0.25)"/>
+  <!-- Line 2 - partial right-aligned -->
+  <rect x="38" y="46" width="70" height="10" rx="5" fill="rgba(255,255,255,0.25)"/>
+  <!-- Line 3 - partial right-aligned -->
+  <rect x="52" y="64" width="56" height="10" rx="5" fill="rgba(255,255,255,0.25)"/>
+
+  <!-- Persian letter ر (Ra) - large and centered -->
+  <!-- Drawn as SVG paths to avoid font dependency -->
+  <!-- Simple stylized "R" shape that looks like ر -->
+  <g transform="translate(18, 72)">
+    <!-- Curve of ر -->
+    <path d="M 32 8 Q 55 8 55 28 Q 55 42 38 42 L 32 42"
+          stroke="white" stroke-width="10" fill="none"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tail going down-right -->
+    <path d="M 32 42 Q 28 50 22 52 Q 16 54 12 50"
+          stroke="white" stroke-width="10" fill="none"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- RTL arrow at bottom right -->
+  <g transform="translate(68, 88)">
+    <path d="M 40 8 L 4 8" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 4 8 L 14 2 M 4 8 L 14 14" stroke="rgba(255,255,255,0.9)" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+</svg>
