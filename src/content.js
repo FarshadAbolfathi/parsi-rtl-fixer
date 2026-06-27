@@ -10,7 +10,8 @@
 
   // ─── Constants ────────────────────────────────────────────────────────────
 
-  // Unicode ranges: Arabic/Persian main block + Extended Arabic A/B + Arabic Presentation Forms
+  // Use explicit \u escapes (safer than embedding raw Unicode chars in source)
+  // Ranges: Arabic/Persian main block + Extended Arabic A/B + Arabic Presentation Forms
   const PERSIAN_RE = /[؀-ۿﭐ-﷿ﹰ-﻿]/g;
 
   // Block-level and inline containers we may style
@@ -35,7 +36,8 @@
   let isEnabled = false;
   let observer = null;
   let debounceTimer = null;
-  const processedSet = new WeakSet(); // tracks already-styled elements
+  // Accumulates elements across MutationObserver callbacks before debounce fires
+  const pendingElements = new Set();
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
@@ -43,10 +45,6 @@
     return window.location.hostname.replace(/^www\./, '');
   }
 
-  /**
-   * Count Persian characters vs. total non-whitespace characters.
-   * Returns a ratio in [0, 1].
-   */
   function persianRatio(text) {
     const clean = text.replace(/\s+/g, '');
     if (clean.length === 0) return 0;
@@ -54,9 +52,7 @@
     return matches ? matches.length / clean.length : 0;
   }
 
-  /**
-   * Collect direct text (TEXT_NODEs only, no child elements) of an element.
-   */
+  /** Direct TEXT_NODE children only (ignores child element text). */
   function directText(el) {
     let t = '';
     for (const node of el.childNodes) {
@@ -66,8 +62,7 @@
   }
 
   function fontStack() {
-    const name = settings.font || 'Vazirmatn';
-    return `"${name}", "Tahoma", "Arial", sans-serif`;
+    return `"${settings.font || 'Vazirmatn'}", "Tahoma", "Arial", sans-serif`;
   }
 
   // ─── Font injection ────────────────────────────────────────────────────────
@@ -77,9 +72,9 @@
 
     const builtIn = [
       { name: 'Vazirmatn', path: 'fonts/Vazirmatn/Vazirmatn-Regular.woff2' },
-      { name: 'Sahel',     path: 'fonts/Sahel/Sahel.woff2'               },
-      { name: 'Samim',     path: 'fonts/Samim/Samim.woff2'               },
-      { name: 'Shabnam',   path: 'fonts/Shabnam/Shabnam.woff2'           }
+      { name: 'Sahel',     path: 'fonts/Sahel/Sahel.woff2'                 },
+      { name: 'Samim',     path: 'fonts/Samim/Samim.woff2'                 },
+      { name: 'Shabnam',   path: 'fonts/Shabnam/Shabnam.woff2'             }
     ];
 
     let css = builtIn.map(f => `
@@ -92,8 +87,7 @@
       }`).join('\n');
 
     // Custom (user-uploaded) fonts stored as data URLs
-    const customs = settings.customFonts || [];
-    for (const cf of customs) {
+    for (const cf of (settings.customFonts || [])) {
       css += `
       @font-face {
         font-family: '${cf.name}';
@@ -113,10 +107,12 @@
   // ─── Styling ───────────────────────────────────────────────────────────────
 
   function applyStyles(el) {
-    el.style.setProperty('direction',      'rtl',                'important');
-    el.style.setProperty('text-align',     'right',              'important');
-    el.style.setProperty('font-family',    fontStack(),          'important');
-    el.style.setProperty('line-height',    String(settings.lineHeight || 1.8), 'important');
+    // Override both CSS and HTML dir attribute (e.g. claude.ai sets dir="auto" or dir="ltr")
+    el.setAttribute('dir', 'rtl');
+    el.style.setProperty('direction',    'rtl',         'important');
+    el.style.setProperty('text-align',   'right',       'important');
+    el.style.setProperty('font-family',  fontStack(),   'important');
+    el.style.setProperty('line-height',  String(settings.lineHeight || 1.8), 'important');
 
     if (settings.fontSize)
       el.style.setProperty('font-size', settings.fontSize + 'px', 'important');
@@ -126,10 +122,18 @@
       el.style.setProperty('letter-spacing', settings.letterSpacing + 'px', 'important');
 
     el.dataset.rastchin = 'true';
-    processedSet.add(el);
   }
 
   function removeStyles(el) {
+    // Restore original dir attribute if we changed it
+    if (el.dataset.rastchinOrigDir !== undefined) {
+      if (el.dataset.rastchinOrigDir === '') {
+        el.removeAttribute('dir');
+      } else {
+        el.setAttribute('dir', el.dataset.rastchinOrigDir);
+      }
+      delete el.dataset.rastchinOrigDir;
+    }
     el.style.removeProperty('direction');
     el.style.removeProperty('text-align');
     el.style.removeProperty('font-family');
@@ -148,12 +152,9 @@
 
   const threshold = () => (settings.threshold || 40) / 100;
 
-  /**
-   * Decide whether to RTL-ify an element.
-   * Prefers direct text content; falls back to full textContent when very short.
-   */
   function shouldRTL(el) {
     const direct = directText(el).trim();
+    // Prefer direct text; fall back to full textContent for wrapper elements
     const text = direct.length >= 4 ? direct : el.textContent.trim();
     if (text.length < 3) return false;
     return persianRatio(text) >= threshold();
@@ -166,11 +167,17 @@
 
     if (BLOCK_TAGS.has(tag)) {
       if (shouldRTL(el)) {
+        // Save original dir attribute before we change it
+        if (el.dataset.rastchin !== 'true' && !el.dataset.rastchinOrigDir) {
+          el.dataset.rastchinOrigDir = el.getAttribute('dir') || '';
+        }
         applyStyles(el);
+      } else if (el.dataset.rastchin === 'true') {
+        // Content changed and is no longer Persian – remove our styles
+        removeStyles(el);
       }
     }
 
-    // Always recurse into children
     for (const child of el.children) {
       processElement(child);
     }
@@ -182,55 +189,54 @@
   }
 
   // ─── MutationObserver ──────────────────────────────────────────────────────
+  // IMPORTANT: We accumulate elements across callbacks into pendingElements BEFORE
+  // the debounce fires. This prevents losing mutations when many fire in quick succession
+  // (e.g. streaming chat responses that inject text node by node).
+
+  function flushPending() {
+    for (const el of pendingElements) {
+      processElement(el);
+    }
+    pendingElements.clear();
+  }
 
   function startObserver() {
     if (observer) observer.disconnect();
 
     observer = new MutationObserver((mutations) => {
       if (!isEnabled) return;
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        for (const m of mutations) {
-          if (m.type === 'childList') {
-            for (const node of m.addedNodes) {
-              if (node.nodeType === Node.ELEMENT_NODE) {
-                processElement(node);
-              } else if (node.nodeType === Node.TEXT_NODE && node.parentElement) {
-                // Re-check parent when text is injected
-                const parent = node.parentElement;
-                const tag = parent.tagName.toLowerCase();
-                if (!SKIP_TAGS.has(tag) && BLOCK_TAGS.has(tag) && shouldRTL(parent)) {
-                  applyStyles(parent);
-                }
-              }
-            }
-          } else if (m.type === 'characterData' && m.target.parentElement) {
-            const parent = m.target.parentElement;
-            const tag = parent.tagName.toLowerCase();
-            if (!SKIP_TAGS.has(tag) && BLOCK_TAGS.has(tag)) {
-              if (shouldRTL(parent)) {
-                applyStyles(parent);
-              } else if (parent.dataset.rastchin) {
-                removeStyles(parent);
-              }
+
+      // Accumulate affected elements (don't wait for debounce to collect them)
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              pendingElements.add(node);
+            } else if (node.nodeType === Node.TEXT_NODE && node.parentElement) {
+              pendingElements.add(node.parentElement);
             }
           }
+        } else if (m.type === 'characterData' && m.target.parentElement) {
+          pendingElements.add(m.target.parentElement);
         }
-      }, 60);
+      }
+
+      // Debounce the actual DOM styling work
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(flushPending, 60);
     });
 
-    if (document.body) {
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        characterData: true
-      });
-    }
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
   }
 
   function stopObserver() {
     if (observer) { observer.disconnect(); observer = null; }
     clearTimeout(debounceTimer);
+    pendingElements.clear();
   }
 
   // ─── Domain logic ──────────────────────────────────────────────────────────
@@ -243,28 +249,20 @@
   function resolveEnabled() {
     const mode = settings.mode || 'auto';
     if (mode === 'off') return false;
-
     const cfg = domainConfig();
-
-    if (mode === 'auto') {
-      // Enabled everywhere unless explicitly disabled for this domain
-      return !cfg || cfg.enabled !== false;
-    }
-
-    // whitelist mode: only enabled if domain is explicitly whitelisted
+    if (mode === 'auto') return !cfg || cfg.enabled !== false;
     return cfg && cfg.enabled !== false;
   }
 
-  /** Apply domain-level overrides on top of global settings. */
   function applyDomainOverrides() {
     const cfg = domainConfig();
     if (!cfg || !cfg.overrides) return;
     const ov = cfg.overrides;
-    if (ov.font)         settings.font         = ov.font;
-    if (ov.fontSize)     settings.fontSize     = ov.fontSize;
-    if (ov.lineHeight)   settings.lineHeight   = ov.lineHeight;
-    if (ov.wordSpacing   !== undefined) settings.wordSpacing   = ov.wordSpacing;
-    if (ov.letterSpacing !== undefined) settings.letterSpacing = ov.letterSpacing;
+    if (ov.font)                         settings.font         = ov.font;
+    if (ov.fontSize)                     settings.fontSize     = ov.fontSize;
+    if (ov.lineHeight)                   settings.lineHeight   = ov.lineHeight;
+    if (ov.wordSpacing   !== undefined)  settings.wordSpacing  = ov.wordSpacing;
+    if (ov.letterSpacing !== undefined)  settings.letterSpacing = ov.letterSpacing;
   }
 
   // ─── Initialisation ────────────────────────────────────────────────────────
@@ -293,15 +291,9 @@
     return new Promise((resolve) => {
       chrome.storage.sync.get(null, (data) => {
         settings = {
-          mode: 'auto',
-          font: 'Vazirmatn',
-          fontSize: 16,
-          lineHeight: 1.8,
-          wordSpacing: 0,
-          letterSpacing: 0,
-          threshold: 40,
-          whitelist: {},
-          customFonts: [],
+          mode: 'auto', font: 'Vazirmatn', fontSize: 16,
+          lineHeight: 1.8, wordSpacing: 0, letterSpacing: 0,
+          threshold: 40, whitelist: {}, customFonts: [],
           ...data
         };
         applyDomainOverrides();
@@ -336,12 +328,9 @@
         break;
 
       case 'SETTINGS_UPDATED': {
-        // Merge new settings
-        const prev = { ...settings };
         settings = { ...settings, ...msg.settings };
 
         const nowEnabled = resolveEnabled();
-
         if (nowEnabled && !isEnabled) {
           enable();
         } else if (!nowEnabled && isEnabled) {
@@ -349,10 +338,9 @@
         } else if (nowEnabled) {
           // Re-apply with updated typography
           removeAllStyles();
-          injectFonts();        // may add custom font definitions
+          injectFonts();
           processAll();
         }
-
         sendResponse({ ok: true });
         break;
       }
@@ -363,7 +351,7 @@
         break;
     }
 
-    return true; // keep channel open for async responses
+    return true;
   });
 
   // ─── Boot ──────────────────────────────────────────────────────────────────
